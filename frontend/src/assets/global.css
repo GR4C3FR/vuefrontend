@@ -1,0 +1,76 @@
+/* Global minimalist theme - Black & Red */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #121212; /* black background */
+  color: #f5f5f5;            /* light text */
+}
+
+h1, h2, h3 {
+  color: #e63946; /* red accent for headings */
+  margin-bottom: 1rem;
+}
+
+button {
+  background: #e63946; /* red */
+  color: white;
+  border: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #b91c1c; /* darker red */
+}
+
+input {
+  padding: 0.5rem;
+  border: 1px solid #e63946;
+  border-radius: 6px;
+  background-color: #1e1e1e;
+  color: white;
+  outline: none;
+  margin: 0.3rem 0;
+}
+
+input:focus {
+  border-color: #ff4d6d;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+table th, table td {
+  border: 1px solid #e63946;
+  padding: 0.75rem;
+  text-align: left;
+}
+
+table th {
+  background: #1e1e1e;
+  color: #e63946;
+}
+
+hr {
+  border: 1px solid #e63946;
+  margin: 2rem 0;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  padding: 2rem;
+}
