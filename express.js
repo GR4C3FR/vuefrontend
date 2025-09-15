@@ -5,7 +5,6 @@ const __dirname = import.meta.dirname;
 const app = express();
 const urlEncoderParser = bodyParser.urlencoded({ extended: false });
 
-
 app.use(express.static('public'));
 
 app.get('/', (req, res) => {
@@ -13,18 +12,69 @@ app.get('/', (req, res) => {
 });
 
 // user
-app.get('/userPage', (req, res) => {
-    res.sendFile(__dirname + '/pages/user.html');
-});
+// app.get('/userPage', (req, res) => {
+//     res.sendFile(__dirname + '/pages/user.html');
+// });
 
-app.get('/getUser', (req, res) => {
-    var response = {
-        firstName: req.query.firstName,
-        lastName: req.query.lastName,
-    }
+// In-memory users
+let users = []
 
-    console.log("Response is ", response);
-    res.end(`Received Data: ${JSON.stringify(response)}`);
+// GET all users
+app.get('/getUsers', (req, res) => {
+  res.json(users)
+})
+
+// POST: add user
+app.post('/postUser', urlEncoderParser, (req, res) => {
+  const { firstName, lastName, userId } = req.body
+  if (!firstName || !lastName || !userId) {
+    return res.status(400).send('Missing fields')
+  }
+
+  // duplicate check
+  if (users.some(u => u.userid === userId)) {
+    return res.status(409).send('User ID already exists')
+  }
+
+  const user = {
+    userid: userId,
+    firstname: firstName,
+    lastname: lastName
+  }
+  users.push(user)
+  console.log('Added user:', user)
+  return res.status(201).json(user)
+})
+
+// PUT: update user by userId
+app.put('/putUser/:id', urlEncoderParser, (req, res) => {
+  const id = req.params.id
+  const idx = users.findIndex(u => u.userid === id)
+  if (idx === -1) return res.status(404).send('User not found')
+
+  const { firstName, lastName } = req.body
+  if (!firstName || !lastName) {
+    return res.status(400).send('Missing fields')
+  }
+
+  users[idx] = {
+    userid: id,
+    firstname: firstName,
+    lastname: lastName
+  }
+  console.log('Updated user:', users[idx])
+  return res.json(users[idx])
+})
+
+// DELETE: remove user by userId
+app.delete('/deleteUser/:id', (req, res) => {
+  const id = req.params.id
+  const idx = users.findIndex(u => u.userid === id)
+  if (idx === -1) return res.status(404).send('User not found')
+
+  const removed = users.splice(idx, 1)[0]
+  console.log('Deleted user:', removed)
+  return res.json(removed)
 })
 
 // student
@@ -32,16 +82,64 @@ app.get('/studentForm', (req, res) => {
     res.sendFile(__dirname + '/pages/student.html');
 })
 
-app.get('/getStudent', (req, res) => {
-    var response = {
-        firstname: req.query.firstName,
-        lastname: req.query.lastName,
-        studentnumber: req.query.studentNumber,
-        section: req.query.section,
-    }
+let students = []
 
-    console.log("Response is ", response),
-    res.end(`Student Info: ${JSON.stringify(response)}`);
+// GET all students
+app.get('/getStudents', (req, res) => {
+  res.json(students)
+})
+
+// POST: add student
+app.post('/postStudent', urlEncoderParser, (req, res) => {
+  const { firstName, lastName, studentNumber, course } = req.body
+  if (!firstName || !lastName || !studentNumber || !course) {
+    return res.status(400).send('Missing fields')
+  }
+
+  // duplicate check (backend-level)
+  if (students.some(s => s.studentnumber === studentNumber)) {
+    return res.status(409).send('Student Number already exists')
+  }
+
+  const student = {
+    studentnumber: studentNumber,
+    firstname: firstName,
+    lastname: lastName,
+    course: course
+  }
+  students.push(student)
+  console.log('Added student:', student)
+  return res.status(201).json(student)
+})
+
+// PUT: update student by studentNumber
+app.put('/putStudent/:number', urlEncoderParser, (req, res) => {
+  const number = req.params.number
+  const idx = students.findIndex(s => s.studentnumber === number)
+  if (idx === -1) return res.status(404).send('Student not found')
+
+  const { firstName, lastName, course } = req.body
+  if (!firstName || !lastName || !course) return res.status(400).send('Missing fields')
+
+  students[idx] = {
+    studentnumber: number,
+    firstname: firstName,
+    lastname: lastName,
+    course: course
+  }
+  console.log('Updated student:', students[idx])
+  return res.json(students[idx])
+})
+
+// DELETE: remove student by studentNumber
+app.delete('/deleteStudent/:number', (req, res) => {
+  const number = req.params.number
+  const idx = students.findIndex(s => s.studentnumber === number)
+  if (idx === -1) return res.status(404).send('Student not found')
+
+  const removed = students.splice(idx, 1)[0]
+  console.log('Deleted student:', removed)
+  return res.json(removed)
 })
 
 // admin
